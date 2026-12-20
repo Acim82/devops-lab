@@ -1,0 +1,87 @@
+name: DevOps Lab
+
+run-name: "${{ github.event_name }} - ${{ github.ref_name }}"
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  diagnostics:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Show trigger information
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Branch: $GITHUB_REF"
+          echo "Source branch: $GITHUB_HEAD_REF"
+          echo "Target branch: $GITHUB_BASE_REF"
+          echo "Commit: $GITHUB_SHA"
+          echo "User: $GITHUB_ACTOR"
+          echo "Run ID: $GITHUB_RUN_ID"
+
+      - name: Check runner
+        run: |
+          hostname
+          whoami
+          pwd
+          ls -la
+          cat /etc/os-release
+
+      - name: Check installed tools
+        run: |
+          java -version
+          mvn -version
+          docker --version
+          git --version
+
+  build:
+    needs: diagnostics
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulate build
+        run: |
+          echo "Building application..."
+          sleep 10
+          echo "Build successful"
+
+  tests:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulate tests
+        run: |
+          echo "Running unit tests..."
+          sleep 10
+          echo "Tests passed"
+
+  deploy:
+    needs: tests
+    runs-on: ubuntu-latest
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Simulate deployment
+        run: |
+          echo "Deploying application..."
+          sleep 10
+          echo "Deployment successful"
